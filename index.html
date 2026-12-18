@@ -1,1 +1,76 @@
 
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laka AI Assistant</title>
+<style>
+body {
+  background:#101827;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+  padding:20px;
+}
+h1 {color:#60a5fa;}
+#chat {
+  max-width:600px;
+  margin:30px auto;
+  text-align:left;
+}
+.msg {
+  background:#24334b;
+  padding:15px;
+  margin:12px 0;
+  border-radius:12px;
+}
+input {
+  padding:14px;
+  width:65%;
+  border-radius:10px;
+  border:0;
+}
+button {
+  padding:14px;
+  background:#2563eb;
+  color:white;
+  border:0;
+  border-radius:10px;
+}
+</style>
+</head>
+<body>
+<h1>🤖 Laka AI Assistant</h1>
+<p>স্বাগতম! আমি আপনার AI Assistant।</p>
+
+<div id="chat">
+<div class="msg">আসসালামু আলাইকুম! আমাকে প্রশ্ন করুন।</div>
+</div>
+
+<input id="question" placeholder="প্রশ্ন লিখুন...">
+<button onclick="send()">Send</button>
+
+<script>
+function send() {
+ const input=document.getElementById("question");
+ const chat=document.getElementById("chat");
+ const q=input.value.trim();
+ if(!q)return;
+
+ const user=document.createElement("div");
+ user.className="msg";
+ user.textContent="আপনি: "+q;
+ chat.appendChild(user);
+
+ const answer=document.createElement("div");
+ answer.className="msg";
+ answer.textContent="আপনার প্রশ্ন পেয়েছি! আসল AI সংযোগ পরবর্তী ধাপে হবে।";
+ chat.appendChild(answer);
+
+ input.value="";
+}
+</script>
+</body>
+</html>
