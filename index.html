@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -25,6 +24,7 @@ h1 {color:#60a5fa;}
   padding:15px;
   margin:12px 0;
   border-radius:12px;
+  white-space:pre-wrap;
 }
 input {
   padding:14px;
@@ -42,35 +42,63 @@ button {
 </style>
 </head>
 <body>
+
 <h1>🤖 Laka AI Assistant</h1>
 <p>স্বাগতম! আমি আপনার AI Assistant।</p>
 
 <div id="chat">
-<div class="msg">আসসালামু আলাইকুম! আমাকে প্রশ্ন করুন।</div>
+  <div class="msg">আসসালামু আলাইকুম! আমাকে প্রশ্ন করুন।</div>
 </div>
 
 <input id="question" placeholder="প্রশ্ন লিখুন...">
-<button onclick="send()">Send</button>
+<button id="sendBtn" onclick="send()">Send</button>
 
 <script>
-function send() {
- const input=document.getElementById("question");
- const chat=document.getElementById("chat");
- const q=input.value.trim();
- if(!q)return;
+async function send() {
+  const input = document.getElementById("question");
+  const chat = document.getElementById("chat");
+  const btn = document.getElementById("sendBtn");
+  const q = input.value.trim();
 
- const user=document.createElement("div");
- user.className="msg";
- user.textContent="আপনি: "+q;
- chat.appendChild(user);
+  if (!q) return;
 
- const answer=document.createElement("div");
- answer.className="msg";
- answer.textContent="আপনার প্রশ্ন পেয়েছি! আসল AI সংযোগ পরবর্তী ধাপে হবে।";
- chat.appendChild(answer);
+  const user = document.createElement("div");
+  user.className = "msg";
+  user.textContent = "আপনি: " + q;
+  chat.appendChild(user);
 
- input.value="";
+  const answer = document.createElement("div");
+  answer.className = "msg";
+  answer.textContent = "Laka AI উত্তর তৈরি করছে...";
+  chat.appendChild(answer);
+
+  input.value = "";
+  btn.disabled = true;
+
+  try {
+    const response = await fetch("/ask", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ question: q })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.answer || "সার্ভারে সমস্যা হয়েছে।");
+    }
+
+    answer.textContent = "Laka AI: " + data.answer;
+  } catch (error) {
+    answer.textContent = "দুঃখিত! সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+    console.error(error);
+  } finally {
+    btn.disabled = false;
+  }
 }
 </script>
+
 </body>
 </html>
