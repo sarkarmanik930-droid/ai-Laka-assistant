@@ -1,1 +1,13 @@
-
+{
+  "name": "laka-ai-assistant",
+  "version": "1.0.0",
+  "description": "Laka AI Assistant Backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "@google/genai": "^1.0.0"
+  }
+}
