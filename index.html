@@ -61,13 +61,15 @@ button:disabled {
   opacity:0.5;
 }
 
-#micBtn {
-  background:#059669;
-}
-
+#micBtn {background:#059669;}
 #status {
   color:#93c5fd;
   margin-top:12px;
+}
+
+.speakBtn {
+  background:#7c3aed;
+  margin-top:10px;
 }
 </style>
 </head>
@@ -132,7 +134,20 @@ async function send() {
       throw new Error(data.answer || "সার্ভারে সমস্যা হয়েছে।");
     }
 
-    answer.textContent = "Laka AI: " + data.answer;
+    const reply = data.answer || "কোনো উত্তর পাওয়া যায়নি।";
+    answer.textContent = "Laka AI: " + reply;
+
+    const speakBtn = document.createElement("button");
+    speakBtn.className = "speakBtn";
+    speakBtn.textContent = "🔊 শুনুন";
+
+    speakBtn.onclick = function() {
+      speak(reply);
+    };
+
+    answer.appendChild(document.createElement("br"));
+    answer.appendChild(speakBtn);
+
     status.textContent = "উত্তর পাওয়া গেছে।";
 
   } catch (error) {
@@ -147,6 +162,47 @@ async function send() {
   }
 }
 
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    document.getElementById("status").textContent =
+      "আপনার ব্রাউজারে ভয়েস সুবিধা নেই।";
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "bn-BD";
+  speech.rate = 0.9;
+  speech.pitch = 1;
+
+  const voices = window.speechSynthesis.getVoices();
+  const bengaliVoice = voices.find(voice =>
+    voice.lang.toLowerCase().startsWith("bn")
+  );
+
+  if (bengaliVoice) {
+    speech.voice = bengaliVoice;
+  }
+
+  speech.onstart = function() {
+    document.getElementById("status").textContent =
+      "🔊 Laka AI উত্তর শোনাচ্ছে...";
+  };
+
+  speech.onend = function() {
+    document.getElementById("status").textContent =
+      "শোনা শেষ হয়েছে।";
+  };
+
+  speech.onerror = function() {
+    document.getElementById("status").textContent =
+      "ভয়েস চালাতে সমস্যা হয়েছে।";
+  };
+
+  window.speechSynthesis.speak(speech);
+}
+
 function startVoice() {
   const SpeechRecognition =
     window.SpeechRecognition ||
@@ -158,7 +214,7 @@ function startVoice() {
 
   if (!SpeechRecognition) {
     status.textContent =
-      "আপনার ব্রাউজারে ভয়েস সুবিধা নেই। Chrome ব্যবহার করে দেখুন।";
+      "আপনার ব্রাউজারে ভয়েস সুবিধা নেই। Chrome ব্যবহার করুন।";
     return;
   }
 
@@ -174,9 +230,9 @@ function startVoice() {
   };
 
   recognition.onresult = function(event) {
-    const speech = event.results[0][0].transcript;
-    input.value = speech;
-    status.textContent = "আপনার কথা লেখা হয়েছে। এবার Send চাপুন।";
+    input.value = event.results[0][0].transcript;
+    status.textContent =
+      "আপনার কথা লেখা হয়েছে। এবার Send চাপুন।";
   };
 
   recognition.onerror = function(event) {
