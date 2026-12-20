@@ -31,7 +31,18 @@
 <script>
 const $=id=>document.getElementById(id),chat=$('chat'),input=$('question');let history=[];
 function add(text,who){$('welcome')?.remove();$('quick')?.remove();const row=document.createElement('div');row.className='msg '+(who==='user'?'user':'');const av=document.createElement('div');av.className='avatar';av.textContent=who==='user'?'👤':'🤖';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;row.append(av,bubble);chat.append(row);chat.scrollTop=chat.scrollHeight;return bubble}
-function speak(text){if(!('speechSynthesis'in window)){ $('status').textContent='এই ব্রাউজারে ভয়েস সুবিধা নেই।';return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='bn-BD';u.rate=.92;speechSynthesis.speak(u)}
+function speak(text){
+  if(!('speechSynthesis' in window)){
+    $('status').textContent='এই ব্রাউজারে ভয়েস সুবিধা নেই।';
+    return;
+  }
+  speechSynthesis.cancel();
+  text = text.replace(/সহকারী/g, 'সহ-কা-রী');
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang='bn-BD';
+  u.rate=0.85;
+  speechSynthesis.speak(u);
+}
 async function send(question){
   const q=(question||input.value).trim();
   if(!q)return;
