@@ -12,7 +12,7 @@ app.post("/ask", async (req, res) => {
  const conversationHistory = Array.isArray(req.body.history) ? req.body.history : [];
    const previousConversation = conversationHistory.map(item =>
   `ব্যবহারকারী: ${item.q}\nLaka AI: ${item.a}`
-).jque); 
+
   if (!question || typeof question !== "string") {
       return res.status(400).json({
         answer: "অনুগ্রহ করে একটি প্রশ্ন লিখুন।"
