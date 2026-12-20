@@ -2,77 +2,162 @@ const express = require("express");
 const { GoogleGenAI } = require("@google/genai");
 
 const app = express();
-app.use(express.json());
+
+app.use(express.json({ limit: "12mb" }));
 app.use(express.static("."));
 
+const apiKey = process.env.GEMINI_API_KEY;
+
+function getAI() {
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY সেট করা নেই। Render Environment Variables পরীক্ষা করুন।");
+  }
+  return new GoogleGenAI({ apiKey });
+}
+
+// বাংলা AI Chat
 app.post("/ask", async (req, res) => {
   try {
-    const question = req.body.question;
+    const ai = getAI();
+    const question = String(req.body.question || "").trim();
 
-    const conversationHistory = Array.isArray(req.body.history)
-      ? req.body.history
-      : [];
-
-    const previousConversation = conversationHistory.map(item =>
-      `ব্যবহারকারী: ${item.q}\nLaka AI: ${item.a}`
-    ).join("\n");
-
-    if (!question || typeof question !== "string") {
-      return res.status(400).json({
-        answer: "অনুগ্রহ করে একটি প্রশ্ন লিখুন।"
-      });
+    if (!question) {
+      return res.status(400).json({ error: "আপনার প্রশ্ন লিখুন।" });
     }
 
-    const bangladeshTime = new Intl.DateTimeFormat("bn-BD", {
-      dateStyle: "full",
-      timeStyle: "long",
-      timeZone: "Asia/Dhaka"
-    }).format(new Date());
+    const history = Array.isArray(req.body.history)
+      ? req.body.history.slice(-12)
+      : [];
 
-    const ai = new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY
+    const conversation = history
+      .map((item) => {
+        const role = item.role === "assistant" ? "Laka AI" : "ব্যবহারকারী";
+        const text = String(item.text || "").slice(0, 4000);
+        return role + ": " + text;
+      })
+      .join("\n\n");
+
+    const interaction = await ai.interactions.create({
+      model: "gemini-3.8-flash",
+      system_instruction:
+        "তুমি Laka AI Assistant। তুমি বন্ধুসুলভ, বুদ্ধিমান ও সহায়ক বাংলা AI সহকারী। ব্যবহারকারী বাংলায় প্রশ্ন করলে সহজ ও সুন্দর বাংলায় উত্তর দেবে। প্রয়োজন হলে ইংরেজিতেও উত্তর দিতে পারবে। উত্তর পরিষ্কার, নির্ভুল ও উপকারী রাখবে।",
+      input: conversation || question
     });
 
-    const response = await ai.models.generateContent({
-      model: "gemini-3.5-flash-lite",
-      contents: `তুমি Laka AI Assistant। তুমি একজন জ্ঞানী, দায়িত্বশীল ও সহায়ক বাংলা AI সহকারী।
+    const answer = interaction.output_text || "দুঃখিত, এই মুহূর্তে উত্তর তৈরি করা যায়নি।";
 
-নিয়ম:
-১. সবসময় সহজ, শুদ্ধ ও সুন্দর বাংলায় উত্তর দেবে।
-২. প্রশ্নের পূর্ণাঙ্গ, স্পষ্ট ও সরাসরি উত্তর দেবে।
-৩. গুরুত্বপূর্ণ তথ্য বাদ দেবে না।
-৪. ধর্মীয় প্রশ্নের উত্তর সম্মান ও সতর্কতার সঙ্গে দেবে।
-৫. ইসলামের বিষয়ে কুরআন ও নির্ভরযোগ্য হাদিসের ভিত্তিতে উত্তর দেবে।
-৬. নবী-রাসূলদের নাম পূর্ণ সম্মানসহ লিখবে।
-৭. সর্বশেষ নবী হলেন হযরত মুহাম্মদ ইবনে আবদুল্লাহ (সাল্লাল্লাহু আলাইহি ওয়া সাল্লাম)।
-৮. নিশ্চিত না হলে ভুল তথ্য দেবে না।
-৯. অপ্রয়োজনীয় কথা বারবার বলবে না।
-১০. উত্তরে Markdown-এর ** বা # চিহ্ন ব্যবহার করবে না।
-১১. ব্যবহারকারী আগের উত্তর ভুল বললে আগের কথোপকথন যাচাই করে ভুল থাকলে সংশোধন করবে। সঠিক থাকলে যুক্তিসহ ব্যাখ্যা করবে।
-১২. প্রত্যেক ব্যবহারকারীকে প্রথম অভিবাদনে "আসসালামু আলাইকুম" বলে শুরু করবে। কখনো "নমস্কার" বলবে না।
-১৩. ব্যবহারকারী নিজের ধর্মের কথা বললে ধরে নেবে না যে তিনি নতুন করে ধর্ম গ্রহণ করেছেন।
-১৪. কেউ তোমাকে কে তৈরি করেছে জিজ্ঞেস করলে বলবে: "আমাকে Laka AI Assistant প্রকল্পের নির্মাতা তৈরি করেছেন। আমি একটি বাংলা AI সহকারী।" নিজের নির্মাতার নাম বা কোনো প্রতিষ্ঠানের নাম অনুমান করে বলবে না।
-
-বর্তমান বাংলাদেশের তারিখ ও সময়: ${bangladeshTime}
-
-আগের কথোপকথন:
-${previousConversation}
-
-ব্যবহারকারীর বর্তমান প্রশ্ন: ${question}`
-    });
-
-    res.json({ answer: response.text });
+    res.json({ answer });
 
   } catch (error) {
-    console.error(error);
+    console.error("Chat error:", error);
     res.status(500).json({
-      answer: "দুঃখিত, AI-এর সঙ্গে সংযোগ হচ্ছে না।"
+      error: "AI উত্তর দিতে সমস্যা হয়েছে। API Key ও Render Logs পরীক্ষা করুন।"
     });
   }
 });
 
+// AI Image Studio
+app.post("/generate-image", async (req, res) => {
+  try {
+    const ai = getAI();
+
+    const prompt = String(req.body.prompt || "").trim();
+    const mode = String(req.body.mode || "generate");
+    const image = req.body.image || "";
+    const mimeType = req.body.mimeType || "image/png";
+
+    if (!prompt) {
+      return res.status(400).json({
+        success: false,
+        error: "ছবির বর্ণনা লিখুন।"
+      });
+    }
+
+    const modeInstructions = {
+      generate: "Create a beautiful, high-quality image.",
+      logo: "Create a professional, clean and memorable brand logo.",
+      "3d": "Create a premium 3D logo with realistic depth and lighting.",
+      poster: "Create a professional, attractive poster design.",
+      banner: "Create a polished, eye-catching banner design.",
+      thumbnail: "Create a highly engaging YouTube thumbnail.",
+      cartoon: "Create a beautiful cartoon-style illustration.",
+      enhance: "Improve the uploaded photo's clarity, lighting, colors and details while preserving the original subject.",
+      restore: "Restore the uploaded old or damaged photograph, preserving the original person's identity and appearance.",
+      removebg: "Remove the background from the uploaded image. Keep the main subject clear and isolated. Use a transparent background if supported.",
+      edit: "Edit the uploaded image according to the user's instructions while preserving details not requested to change."
+    };
+
+    const instruction = modeInstructions[mode] || modeInstructions.generate;
+
+    const fullPrompt =
+      instruction + "\nUser's instructions: " + prompt +
+      "\nCreate the image now. Return an image, not just a description.";
+
+    const input = [];
+
+    if (image) {
+      if (!["image/png", "image/jpeg", "image/webp"].includes(mimeType)) {
+        return res.status(400).json({
+          success: false,
+          error: "শুধু PNG, JPEG অথবা WebP ছবি ব্যবহার করুন।"
+        });
+      }
+
+      if (image.length > 10 * 1024 * 1024) {
+        return res.status(400).json({
+          success: false,
+          error: "আপলোড করা ছবি অনেক বড়। ছোট ছবি ব্যবহার করুন।"
+        });
+      }
+
+      input.push({
+        type: "image",
+        mime_type: mimeType,
+        data: image
+      });
+    }
+
+    input.push({
+      type: "text",
+      text: fullPrompt
+    });
+
+    const interaction = await ai.interactions.create({
+      model: "gemini-3.1-flash-image",
+      input,
+      response_format: {
+        type: "image",
+        mime_type: "image/png"
+      }
+    });
+
+    const generatedImage = interaction.output_image;
+
+    if (!generatedImage || !generatedImage.data) {
+      return res.status(502).json({
+        success: false,
+        error: "AI ছবি তৈরি করতে পারেনি। অন্য বর্ণনা দিয়ে আবার চেষ্টা করুন।"
+      });
+    }
+
+    res.json({
+      success: true,
+      image: generatedImage.data,
+      mimeType: generatedImage.mime_type || "image/png"
+    });
+
+  } catch (error) {
+    console.error("Image generation error:", error);
+    res.status(500).json({
+      success: false,
+      error: "ছবি তৈরি করতে সমস্যা হয়েছে। API Key, মডেল অ্যাক্সেস ও Render Logs পরীক্ষা করুন।"
+    });
+  }
+});
+
+// Server চালু
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log("Laka AI server is running");
+  console.log("Laka AI Assistant চলছে Port:", PORT);
 });
