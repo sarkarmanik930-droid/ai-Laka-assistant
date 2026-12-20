@@ -378,7 +378,14 @@ function speakLast(){
   if(!lastAnswer){alert("আগে AI-কে একটি প্রশ্ন করুন।");return}
   if(!("speechSynthesis" in window)){alert("আপনার ব্রাউজারে Voice Output নেই।");return}
   speechSynthesis.cancel();
-  const speech=new SpeechSynthesisUtterance(lastAnswer);
+  const cleanAnswer = lastAnswer
+  .replace(/\*\*/g, "")
+  .replace(/\*/g, "")
+  .replace(/`/g, "")
+  .replace(/#/g, "")
+  .replace(/\\/g, "");
+
+const speech = new SpeechSynthesisUtterance(cleanAnswer);
   speech.lang="bn-BD";speech.rate=1;
   speechSynthesis.speak(speech);
 }
