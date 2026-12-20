@@ -265,6 +265,7 @@ function addMessage(text,type){
   .replace(/&/g, "&amp;")
   .replace(/</g, "&lt;")
   .replace(/>/g, "&gt;")
+.replace(/\\+([*_`#])/g, "$1")
   .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
   .replace(/\*(.+?)\*/g, "<em>$1</em>")
   .replace(/`(.+?)`/g, "<code>$1</code>")
