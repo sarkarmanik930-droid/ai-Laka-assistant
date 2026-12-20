@@ -9,7 +9,7 @@ app.post("/ask", async (req, res) => {
   try {
     const question = req.body.question;
 
-    const conversationHistory = Array.isArray(req.body.history)
+    ১২. প্রত্যেক ব্যবহারকারীকে প্রথম অভিবাদনে "আসসালামু আলাইকুম" বলে শুরু করবে। কখনো "নমস্কার" বলবে না।
       ? req.body.history
       : [];
 
