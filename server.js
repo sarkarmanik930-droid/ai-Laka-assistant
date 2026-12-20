@@ -9,8 +9,11 @@ app.use(express.static("."));
 app.post("/ask", async (req, res) => {
   try {
     const question = req.body.question;
-
-    if (!question || typeof question !== "string") {
+ const conversationHistory = Array.isArray(req.body.history) ? req.body.history : [];
+   const previousConversation = conversationHistory.map(item =>
+  `ব্যবহারকারী: ${item.q}\nLaka AI: ${item.a}`
+).jque); 
+  if (!question || typeof question !== "string") {
       return res.status(400).json({
         answer: "অনুগ্রহ করে একটি প্রশ্ন লিখুন।"
       });
@@ -50,7 +53,9 @@ app.post("/ask", async (req, res) => {
 তারিখ বা সময় জানতে চাইলে উপরের বর্তমান
 বাংলাদেশ সময় ব্যবহার করে সঠিক উত্তর দাও।
 
-ব্যবহারকারীর প্রশ্ন: ${question}`
+আগের কথোপকথন:
+${previousConversation}
+ব্যবহারকারীর বর্তমান প্রশ্ন: ${question}
     });
 
     res.json({ answer: response.text });
