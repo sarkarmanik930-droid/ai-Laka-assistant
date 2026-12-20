@@ -80,13 +80,4 @@ $('history').onclick=()=>{try{history=JSON.parse(localStorage.getItem('laka-chat
 function theme(){document.body.classList.toggle('light')}$('theme').onclick=$('themeSide').onclick=theme;
 function voice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('status').textContent='Chrome ব্রাউজারে চেষ্টা করুন; এই ব্রাউজারে ভয়েস ইনপুট নেই।';return}const rec=new SR();rec.lang='bn-BD';rec.interimResults=false;rec.onstart=()=>{$('micBtn').classList.add('listening');$('status').textContent='🎤 শুনছি... এখন কথা বলুন।'};rec.onresult=e=>{input.value=e.results[0][0].transcript;$('status').textContent='কথা লেখা হয়েছে। Send চাপুন।'};rec.onerror=e=>$('status').textContent='মাইক্রোফোন সমস্যা: '+e.error;rec.onend=()=>$('micBtn').classList.remove('listening');rec.start()}
 $('micBtn').onclick=$('voiceMode').onclick=voice;
-  <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js")
-      .then(() => console.log("Laka AI Service Worker Ready"))
-      .catch(error => console.error("Service Worker Error:", error));
-  });
-}
-</script>
 </script></body></html>
