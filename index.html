@@ -44,7 +44,7 @@ async function send(question){
     const response=await fetch('/ask',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({question:q})
+      body:JSON.stringify({question:q,history:history})
     });
 
     const data=await response.json();
