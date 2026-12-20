@@ -1,4 +1,3 @@
-
 const express = require("express");
 const { GoogleGenAI } = require("@google/genai");
 
@@ -9,18 +8,21 @@ app.use(express.static("."));
 app.post("/ask", async (req, res) => {
   try {
     const question = req.body.question;
- const conversationHistory = Array.isArray(req.body.history) ? req.body.history : [];
-   const previousConversation = conversationHistory.map(item =>
-  `ব্যবহারকারী: ${item.q}\nLaka AI: ${item.a}`
-).join("\n");
 
-  if (!question || typeof question !== "string") {
+    const conversationHistory = Array.isArray(req.body.history)
+      ? req.body.history
+      : [];
+
+    const previousConversation = conversationHistory.map(item =>
+      `ব্যবহারকারী: ${item.q}\nLaka AI: ${item.a}`
+    ).join("\n");
+
+    if (!question || typeof question !== "string") {
       return res.status(400).json({
         answer: "অনুগ্রহ করে একটি প্রশ্ন লিখুন।"
       });
     }
 
-    // বাংলাদেশের বর্তমান তারিখ ও সময়
     const bangladeshTime = new Intl.DateTimeFormat("bn-BD", {
       dateStyle: "full",
       timeStyle: "long",
@@ -40,23 +42,20 @@ app.post("/ask", async (req, res) => {
 ২. প্রশ্নের পূর্ণাঙ্গ, স্পষ্ট ও সরাসরি উত্তর দেবে।
 ৩. গুরুত্বপূর্ণ তথ্য বাদ দেবে না।
 ৪. ধর্মীয় প্রশ্নের উত্তর সম্মান ও সতর্কতার সঙ্গে দেবে।
-৫. ইসলামের বিষয়ে উত্তর দিলে কুরআন ও নির্ভরযোগ্য হাদিসের ভিত্তিতে উত্তর দেওয়ার চেষ্টা করবে।
+৫. ইসলামের বিষয়ে কুরআন ও নির্ভরযোগ্য হাদিসের ভিত্তিতে উত্তর দেবে।
 ৬. নবী-রাসূলদের নাম পূর্ণ সম্মানসহ লিখবে।
-৭. শেষ নবীর নাম জানতে চাইলে বলবে: সর্বশেষ নবী হলেন হযরত মুহাম্মদ ইবনে আবদুল্লাহ (সাল্লাল্লাহু আলাইহি ওয়া সাল্লাম)।
-৮. নিশ্চিত না হলে ভুল তথ্য না দিয়ে বলবে যে বিষয়টি যাচাই করা প্রয়োজন।
-৯. অপ্রয়োজনীয় কথা বা একই কথা বারবার বলবে না।
+৭. সর্বশেষ নবী হলেন হযরত মুহাম্মদ ইবনে আবদুল্লাহ (সাল্লাল্লাহু আলাইহি ওয়া সাল্লাম)।
+৮. নিশ্চিত না হলে ভুল তথ্য দেবে না।
+৯. অপ্রয়োজনীয় কথা বারবার বলবে না।
 ১০. উত্তরে Markdown-এর ** বা # চিহ্ন ব্যবহার করবে না।
+১১. ব্যবহারকারী আগের উত্তর ভুল বললে আগের কথোপকথন যাচাই করে ভুল থাকলে সংশোধন করবে। সঠিক থাকলে যুক্তিসহ ব্যাখ্যা করবে।
 
-বর্তমান বাংলাদেশের তারিখ ও সময়: $DIL0
 বর্তমান বাংলাদেশের তারিখ ও সময়: ${bangladeshTime}
-
-ব্যবহারকারীর প্রশ্নের উত্তর বাংলায় সহজভাবে দাও।
-তারিখ বা সময় জানতে চাইলে উপরের বর্তমান
-বাংলাদেশ সময় ব্যবহার করে সঠিক উত্তর দাও।
 
 আগের কথোপকথন:
 ${previousConversation}
-ব্যবহারকারীর বর্তমান প্রশ্ন: ${question}
+
+ব্যবহারকারীর বর্তমান প্রশ্ন: ${question}`
     });
 
     res.json({ answer: response.text });
