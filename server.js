@@ -2,30 +2,23 @@ const express = require("express");
 const { GoogleGenAI } = require("@google/genai");
 
 const app = express();
-
 app.use(express.json({ limit: "12mb" }));
 app.use(express.static("."));
 
 function getAI() {
   const key = process.env.GEMINI_API_KEY;
-
-  if (!key) {
-    throw new Error("GEMINI_API_KEY পাওয়া যায়নি।");
-  }
-
+  if (!key) throw new Error("GEMINI_API_KEY is missing");
   return new GoogleGenAI({ apiKey: key });
 }
 
-// সাধারণ AI Chat
+// বাংলা AI Chat
 app.post("/ask", async (req, res) => {
   try {
     const ai = getAI();
     const question = String(req.body.question || "").trim();
 
     if (!question) {
-      return res.status(400).json({
-        error: "প্রশ্ন লিখুন।"
-      });
+      return res.status(400).json({ error: "প্রশ্ন লিখুন।" });
     }
 
     const history = Array.isArray(req.body.history)
@@ -33,18 +26,14 @@ app.post("/ask", async (req, res) => {
       : [];
 
     const conversation = history.map(item => {
-      const role = item.role === "assistant"
-        ? "Laka AI"
-        : "ব্যবহারকারী";
-
+      const role = item.role === "assistant" ? "Laka AI" : "ব্যবহারকারী";
       return role + ": " + String(item.text || "").slice(0, 4000);
     }).join("\n\n");
 
     const response = await ai.models.generateContent({
-      model: "gemini-3-flash-preview",
+      model: "gemini-3.8-flash",
       contents:
-        "তুমি Laka AI Assistant। সহজ, সুন্দর ও বন্ধুসুলভ বাংলায় উত্তর দেবে। " +
-        "প্রয়োজনে ইংরেজিতেও উত্তর দিতে পারবে।\n\n" +
+        "তুমি Laka AI Assistant। সহজ ও সুন্দর বাংলায় বন্ধুসুলভভাবে উত্তর দেবে।\n\n" +
         (conversation || question)
     });
 
@@ -54,7 +43,6 @@ app.post("/ask", async (req, res) => {
 
   } catch (error) {
     console.error("Chat error:", error);
-
     res.status(500).json({
       error: "AI Chat-এ সমস্যা হয়েছে। API Key বা মডেল পরীক্ষা করুন।"
     });
@@ -88,7 +76,7 @@ app.post("/generate-image", async (req, res) => {
       cartoon: "Create a beautiful cartoon illustration.",
       enhance: "Improve the uploaded photo's clarity, lighting, colors and details.",
       restore: "Restore the uploaded old photograph while preserving the person's identity.",
-      removebg: "Remove the background and isolate the main subject. Use transparency if supported.",
+      removebg: "Remove the background and isolate the main subject. Use a transparent background if supported.",
       edit: "Edit the uploaded image according to the user's instructions."
     };
 
@@ -113,7 +101,6 @@ app.post("/generate-image", async (req, res) => {
         });
       }
 
-      // আপলোড করা ছবি সম্পাদনা
       const chat = ai.chats.create({
         model: "gemini-2.5-flash-image"
       });
@@ -131,15 +118,16 @@ app.post("/generate-image", async (req, res) => {
       });
 
     } else {
-      // নতুন ছবি তৈরি
       response = await ai.models.generateContent({
         model: "gemini-2.5-flash-image",
-        contents: fullPrompt
+        contents: fullPrompt,
+        config: {
+          responseModalities: ["TEXT", "IMAGE"]
+        }
       });
     }
 
-    const parts =
-      response.candidates?.[0]?.content?.parts || [];
+    const parts = response.candidates?.[0]?.content?.parts || [];
 
     const imagePart = parts.find(
       part => part.inlineData && part.inlineData.data
@@ -165,15 +153,13 @@ app.post("/generate-image", async (req, res) => {
 
   } catch (error) {
     console.error("Image error:", error);
-
     res.status(500).json({
       success: false,
-      error: "ছবি তৈরি বা সম্পাদনায় সমস্যা হয়েছে। পরে আবার চেষ্টা করুন।"
+      error: "ছবি তৈরি বা সম্পাদনায় সমস্যা হয়েছে। API Key, মডেল অ্যাক্সেস ও Render Logs পরীক্ষা করুন।"
     });
   }
 });
 
-// Server চালু
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
