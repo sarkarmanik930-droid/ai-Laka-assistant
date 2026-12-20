@@ -1,0 +1,11 @@
+{
+  "id": "/",
+  "name": "Laka AI Assistant",
+  "short_name": "Laka AI",
+  "description": "Laka AI is a smart Bengali AI assistant.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0B1020"
+}
