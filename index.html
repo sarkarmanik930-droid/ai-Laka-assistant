@@ -261,7 +261,15 @@ function addMessage(text,type){
   document.getElementById("welcome")?.remove();
   const div=document.createElement("div");
   div.className="message "+type;
-  div.textContent=text;
+  const safeText = text
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;")
+  .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+  .replace(/\*(.+?)\*/g, "<em>$1</em>")
+  .replace(/`(.+?)`/g, "<code>$1</code>")
+  .replace(/\n/g, "<br>");
+div.innerHTML = safeText;
   chatArea.appendChild(div);
   chatArea.scrollTop=chatArea.scrollHeight;
 }
