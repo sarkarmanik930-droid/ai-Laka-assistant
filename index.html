@@ -336,7 +336,15 @@ async function sendMessage(){
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||"সার্ভারে সমস্যা হয়েছে");
     const answer=data.answer||"দুঃখিত, কোনো উত্তর পাওয়া যায়নি।";
-    waiting.textContent=answer;
+    waiting.innerHTML = answer
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;")
+  .replace(/\\+\*/g, "*")
+  .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+  .replace(/\*(.+?)\*/g, "<em>$1</em>")
+  .replace(/`(.+?)`/g, "<code>$1</code>")
+  .replace(/\n/g, "<br>");
     lastAnswer=answer;
     messages.push({role:"assistant",text:answer});
     saveHistory();
