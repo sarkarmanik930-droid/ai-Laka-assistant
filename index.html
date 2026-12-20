@@ -30,7 +30,46 @@
 const $=id=>document.getElementById(id),chat=$('chat'),input=$('question');let history=[];
 function add(text,who){$('welcome')?.remove();$('quick')?.remove();const row=document.createElement('div');row.className='msg '+(who==='user'?'user':'');const av=document.createElement('div');av.className='avatar';av.textContent=who==='user'?'👤':'🤖';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;row.append(av,bubble);chat.append(row);chat.scrollTop=chat.scrollHeight;return bubble}
 function speak(text){if(!('speechSynthesis'in window)){ $('status').textContent='এই ব্রাউজারে ভয়েস সুবিধা নেই।';return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='bn-BD';u.rate=.92;speechSynthesis.speak(u)}
-const reply = (data.answer || "কোনো উত্তর পাওয়া যায়নি।").replace(/\*\*/g, "");
+async function send(question){
+  const q=(question||input.value).trim();
+  if(!q)return;
+
+  add(q,'user');
+  input.value='';
+  const answer=add('Laka AI উত্তর তৈরি করছে...','ai');
+  $('sendBtn').disabled=true;
+  $('status').textContent='উত্তর তৈরি হচ্ছে...';
+
+  try{
+    const response=await fetch('/ask',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({question:q})
+    });
+
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.answer||'সমস্যা হয়েছে');
+
+    const reply=(data.answer||'কোনো উত্তর পাওয়া যায়নি।').replace(/\*\*/g,'');
+    answer.textContent=reply;
+
+    const btn=document.createElement('button');
+    btn.className='speak';
+    btn.textContent='🔊 শুনুন';
+    btn.onclick=()=>speak(reply);
+    answer.appendChild(document.createElement('br'));
+    answer.appendChild(btn);
+
+    history.push({q,a:reply});
+    localStorage.setItem('laka-chat-history',JSON.stringify(history));
+    $('status').textContent='উত্তর পাওয়া গেছে।';
+  }catch(error){
+    answer.textContent='দুঃখিত! সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।';
+    $('status').textContent='সংযোগে সমস্যা হয়েছে।';
+  }finally{
+    $('sendBtn').disabled=false;
+  }
+}
 $('sendBtn').onclick=()=>send();input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};input.oninput=()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px'};
 document.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>send(b.dataset.q));
 function fresh(){chat.innerHTML='<div class="welcome" id="welcome"><div class="hero">🤖</div><h1>আসসালামু আলাইকুম!</h1><p>আমি Laka AI Assistant। কীভাবে আপনাকে সাহায্য করতে পারি?</p></div><div class="quick" id="quick"><button data-q="বাংলায় একটি সুন্দর পরিচিতি লিখে দাও।"><span>💬</span>লেখালেখি</button><button data-q="আমার জন্য একটি দৈনিক রুটিন তৈরি করো।"><span>🧠</span>পরিকল্পনা</button><button data-q="একটি কঠিন বিষয় সহজ বাংলায় বুঝিয়ে দাও।"><span>📚</span>শেখা</button><button data-q="আমাকে কিছু সৃজনশীল আইডিয়া দাও।"><span>✨</span>আইডিয়া</button></div>';document.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>send(b.dataset.q))}
