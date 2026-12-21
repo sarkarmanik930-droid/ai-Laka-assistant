@@ -378,6 +378,7 @@ function speakLast(){
   if(!lastAnswer){alert("আগে AI-কে একটি প্রশ্ন করুন।");return}
   if(!("speechSynthesis" in window)){alert("আপনার ব্রাউজারে Voice Output নেই।");return}
   speechSynthesis.cancel();
+  lastAnswer = lastAnswer.replace(/FF KING RAJ/g, "এফ এফ কিং রাজ");
   const cleanAnswer = lastAnswer
   .replace(/\*\*/g, "")
   .replace(/\*/g, "")
