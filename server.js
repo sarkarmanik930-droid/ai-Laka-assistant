@@ -4,8 +4,6 @@ const { GoogleGenAI } = require("@google/genai");
 const app = express();
 app.use(express.json({ limit: "12mb" }));
 app.use(express.static("."));
-
-function getAI() {
 function getCurrentDateTime() {
   const now = new Date();
 
@@ -21,6 +19,8 @@ function getCurrentDateTime() {
     hour12: true
   }).format(now);
 }
+
+function getAI() {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY is missing");
   return new GoogleGenAI({ apiKey: key });
