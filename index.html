@@ -379,6 +379,7 @@ function speakLast(){
   if(!("speechSynthesis" in window)){alert("আপনার ব্রাউজারে Voice Output নেই।");return}
   speechSynthesis.cancel();
   lastAnswer = lastAnswer.replace(/FF KING RAJ/g, "এফ এফ কিং রাজ");
+  lastAnswer = lastAnswer.replace(/\(সা\.\)/g, "সাল্লাল্লাহু আলাইহি ওয়া সাল্লাম");
   const cleanAnswer = lastAnswer
   .replace(/\*\*/g, "")
   .replace(/\*/g, "")
