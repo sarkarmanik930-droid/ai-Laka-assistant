@@ -8,6 +8,24 @@
   gtag('js', new Date());
   gtag('config', 'G-HJ8NCJERHZ');
 </script>
+<!-- Firebase Google Login -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBu9FkarfgD-veg81E6TTwV4STiAdSg4kg",
+  authDomain: "laka1234.firebaseapp.com",
+  projectId: "laka1234",
+  storageBucket: "laka1234.firebasestorage.app",
+  messagingSenderId: "215924691978",
+  appId: "1:215924691978:web:c6383000b986658225bbf3",
+  measurementId: "G-1N8383H3NF"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const googleProvider = new firebase.auth.GoogleAuthProvider();
+</script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,7 +38,7 @@
 }
 body.light {
   --bg:#f3f5fb; --panel:#ffffff; --card:#edf0f8;
-  --text:#171b2b; --muted:#667085; --accent:#6652ed;
+  --text:#171b2b; --muted:#667085;' --accent:#6652ed;
   --border:#dce1ed;
 }
 *{box-sizing:border-box}
