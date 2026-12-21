@@ -70,8 +70,25 @@ button{cursor:pointer}
 .history-item:hover{background:var(--card)}
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
 .topbar{
-  padding:14px 20px;border-bottom:1px solid var(--border);
-  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 12px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+  flex-wrap:nowrap;
+  min-width:0;
+}
+
+.topbar #pageTitle{
+  font-size:14px;
+  white-space:nowrap;
+}
+
+.topbar button{
+  flex-shrink:0;
+  padding:7px 9px;
+  font-size:12px;
 }
 .topbar button,.smallbtn{
   background:var(--card);color:var(--text);
