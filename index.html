@@ -166,7 +166,18 @@ textarea.field{min-height:120px;resize:vertical}
   .inputrow textarea{padding:10px 5px;font-size:15px}
 }
 </style>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#7965ff">
+<link rel="apple-touch-icon" href="/icon-192.png">
 </head>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js")
+      .catch(error => console.error(error));
+  });
+}
+</script>
 <body>
 <div class="app">
   <aside class="sidebar">
