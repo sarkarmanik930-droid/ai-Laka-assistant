@@ -359,7 +359,12 @@ if(!text && !chatImageBase64)return;
     const response=await fetch("/ask",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({question:text,history:messages.slice(-12)})
+      body:JSON.stringify({
+  question:text || "এই ছবিটি দেখে আমাকে বিস্তারিত বলো।",
+  history:messages.slice(-12),
+  image:chatImageBase64,
+  mimeType:chatImageMimeType
+})
     });
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||"সার্ভারে সমস্যা হয়েছে");
