@@ -31,12 +31,21 @@ const mimeType = req.body.mimeType || "image/jpeg";
   return role + ": " + String(item.text || "").slice(0, 4000);
 }).join("\n\n");
 
-    const response = await ai.models.generateContent({
-      model: "gemini-3.5-flash-lite",
-      contents:
-        "তুমি Laka AI Assistant। তোমার নির্মাতার নাম FF KING RAJ। তোমার নাম Laka AI Assistant। তুমি একটি বাংলা AI সহকারী। তুমি সহজ, সুন্দর ও বন্ধুসুলভ বাংলায় উত্তর দেবে। কেউ তোমার নির্মাতার নাম জানতে চাইলে, নির্দিষ্ট নাম জানা না থাকলে কোনো নাম বানিয়ে বলবে না। বলবে: 'আমাকে Laka AI-এর ডেভেলপার তৈরি করেছেন।'\n\n" +
-        (conversation || question)
-    });
+    const prompt =
+  "তুমি Laka AI Assistant। তোমার নির্মাতার নাম FF KING RAJ। তোমার নাম Laka AI Assistant। তুমি একটি বাংলা AI সহকারী। তুমি সহজ, সুন্দর ও বন্ধুসুলভ বাংলায় উত্তর দেবে। কেউ তোমার নির্মাতার নাম জানতে চাইলে, নির্দিষ্ট নাম জানা না থাকলে কোনো নাম বানিয়ে বলবে না। বলবে: 'আমাকে Laka AI-এর ডেভেলপার তৈরি করেছেন।'\n\n" +
+  (conversation || question);
+
+const contents = image
+  ? [
+      { text: prompt },
+      { inlineData: { mimeType: mimeType, data: image } }
+    ]
+  : prompt;
+
+const response = await ai.models.generateContent({
+  model: "gemini-3.5-flash-lite",
+  contents: contents
+});
 
     res.json({
       answer: response.text || "দুঃখিত, উত্তর পাওয়া যায়নি।"
