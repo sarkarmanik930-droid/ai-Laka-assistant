@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laka AI Assistant</title>
+<style>
+:root {
+  --bg:#10131c; --panel:#191e2b; --card:#22293a;
+  --text:#f4f6ff; --muted:#aab2c5; --accent:#7965ff;
+  --border:#30394d;
+}
+body.light {
+  --bg:#f3f5fb; --panel:#ffffff; --card:#edf0f8;
+  --text:#171b2b; --muted:#667085; --accent:#6652ed;
+  --border:#dce1ed;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,"Noto Sans Bengali",sans-serif;
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;background:var(--panel);padding:18px;
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;gap:14px;
+}
+.brand{font-size:23px;font-weight:bold;color:var(--accent);padding:8px}
+.navbtn,.newchat{
+  width:100%;padding:13px;border:1px solid var(--border);
+  border-radius:12px;background:var(--card);color:var(--text);
+  text-align:left;margin-bottom:7px;
+}
+.navbtn.active{border-color:var(--accent);background:var(--accent);color:white}
+.history-title{color:var(--muted);font-size:13px;margin-top:12px}
+.history-item{
+  padding:9px;border-radius:8px;cursor:pointer;
+  color:var(--muted);overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.history-item:hover{background:var(--card)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+  padding:14px 20px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.topbar button,.smallbtn{
+  background:var(--card);color:var(--text);
+  border:1px solid var(--border);padding:9px 13px;border-radius:10px;
+}
+.mobile-brand{display:none;font-weight:bold;color:var(--accent)}
+.view{display:none;flex:1;min-height:0}
+.view.active{display:flex;flex-direction:column}
+.chat-area{
+  flex:1;overflow-y:auto;padding:24px;
+  width:100%;max-width:900px;margin:auto;
+}
+.welcome{text-align:center;margin:45px 0}
+.welcome h1{font-size:32px}
+.welcome p{color:var(--muted)}
+.message{
+  padding:14px 17px;border-radius:15px;margin:12px 0;
+  max-width:85%;line-height:1.65;white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.user{background:var(--accent);color:white;margin-left:auto}
+.bot{background:var(--panel);border:1px solid var(--border)}
+.composer-wrap{
+  padding:14px 18px 20px;border-top:1px solid var(--border);
+  background:var(--bg);
+}
+.composer{max-width:900px;margin:auto}
+.inputrow{
+  display:flex;align-items:flex-end;gap:9px;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:25px;padding:9px;
+  box-shadow:0 8px 28px rgba(0,0,0,.14);
+  transition:border-color .2s,box-shadow .2s;
+}
+.inputrow:focus-within{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(121,101,255,.14),0 8px 28px rgba(0,0,0,.14);
+}
+.attachbtn,.micbtn,.sendbtn{
+  flex:0 0 44px;width:44px;height:44px;
+  display:flex;align-items:center;justify-content:center;
+  border:0;border-radius:50%;font-size:20px;
+}
+.attachbtn{
+  background:var(--card);color:var(--muted);
+  border:1px solid var(--border);cursor:pointer;
+}
+.attachbtn:hover,.micbtn:hover{filter:brightness(1.12)}
+.inputrow textarea{
+  flex:1;min-width:0;resize:none;min-height:44px;max-height:140px;
+  border:0;outline:0;background:transparent;color:var(--text);
+  padding:11px 8px;line-height:1.45;
+}
+.inputrow textarea::placeholder{color:var(--muted);opacity:.9}
+.micbtn{background:var(--card);color:var(--accent);border:1px solid var(--border)}
+.sendbtn{
+  background:var(--accent);color:white;font-weight:bold;
+  box-shadow:0 3px 12px rgba(121,101,255,.28);
+}
+.sendbtn:disabled{opacity:.6;cursor:not-allowed}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tools button{
+  border:1px solid var(--border);border-radius:20px;
+  padding:8px 12px;background:var(--card);color:var(--text);
+}
+.quick{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.quick button{
+  padding:10px 13px;border:1px solid var(--border);
+  border-radius:20px;background:var(--card);color:var(--text);
+}
+.studio{width:100%;max-width:950px;margin:0 auto;padding:22px}
+.studio h2{margin-top:5px}
+.studio p{color:var(--muted)}
+.mode-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));
+  gap:9px;margin:18px 0;
+}
+.mode{
+  padding:12px 8px;border:1px solid var(--border);
+  background:var(--panel);color:var(--text);border-radius:12px;
+}
+.mode.active{background:var(--accent);border-color:var(--accent);color:white}
+.field{
+  width:100%;padding:14px;border-radius:12px;
+  border:1px solid var(--border);background:var(--panel);
+  color:var(--text);margin:8px 0 14px;
+}
+textarea.field{min-height:120px;resize:vertical}
+.upload{
+  padding:18px;border:2px dashed var(--border);
+  border-radius:13px;text-align:center;margin:12px 0;
+  color:var(--muted);
+}
+.upload input{max-width:100%;margin-top:10px}
+.primary{
+  background:var(--accent);color:white;border:0;
+  padding:13px 20px;border-radius:12px;font-weight:bold;
+}
+.result{
+  margin-top:20px;background:var(--panel);
+  border:1px solid var(--border);border-radius:15px;padding:14px;
+}
+.result img{display:block;max-width:100%;max-height:600px;margin:12px auto;border-radius:10px}
+.status{color:var(--muted);margin:12px 0;white-space:pre-wrap}
+.download{display:inline-block;margin-top:10px;text-decoration:none}
+@media(max-width:700px){
+  .sidebar{display:none}
+  .mobile-brand{display:block}
+  .topbar{padding:12px}
+  .chat-area{padding:14px}
+  .welcome{margin:30px 0}
+  .welcome h1{font-size:25px}
+  .message{max-width:94%}
+  .studio{padding:16px}
+  .composer-wrap{padding:10px 10px 14px}
+  .inputrow{gap:6px;padding:7px}
+  .attachbtn,.micbtn,.sendbtn{flex-basis:40px;width:40px;height:40px;font-size:18px}
+  .inputrow textarea{padding:10px 5px;font-size:15px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">✦ LAKA AI</div>
+    <button class="newchat" onclick="newChat()">＋ নতুন চ্যাট</button>
+    <button class="navbtn active" id="chatNav" onclick="showView('chat')">💬 AI Chat</button>
+    <button class="navbtn" id="studioNav" onclick="showView('studio')">🎨 AI Image Studio</button>
+    <div class="history-title">আগের চ্যাট</div>
+    <div id="historyList"></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <span class="mobile-brand">✦ LAKA AI</span>
+      <span id="pageTitle">AI Assistant</span>
+      <button onclick="toggleTheme()">☀️ / 🌙</button>
+    </header>
+
+    <section class="view active" id="chatView">
+      <div class="chat-area" id="chatArea">
+        <div class="welcome" id="welcome">
+          <h1>স্বাগতম Laka AI-তে ✨</h1>
+          <p>আপনার AI সহকারী। কী জানতে চান?</p>
+          <div class="quick">
+            <button onclick="quickAsk('আমাকে একটি সুন্দর গল্প বলো')">📖 গল্প বলো</button>
+            <button onclick="quickAsk('একটি ব্যবসার আইডিয়া দাও')">💡 ব্যবসার আইডিয়া</button>
+            <button onclick="quickAsk('আমাকে ইংরেজি শেখাও')">📚 ইংরেজি শেখাও</button>
+          </div>
+        </div>
+      </div>
+      <div class="composer-wrap">
+        <div class="composer">
+          <div class="inputrow">
+            <label for="chatImage" class="attachbtn" title="ছবি যুক্ত করুন" aria-label="ছবি যুক্ত করুন">＋</label>
+            <input type="file" id="chatImage" accept="image/*" style="display:none">
+            <textarea id="question" placeholder="Message LAKA AI..." rows="1" aria-label="Message LAKA AI"></textarea>
+            <button class="micbtn" type="button" onclick="startVoice()" title="কথা বলে লিখুন" aria-label="কথা বলে লিখুন">🎤</button>
+            <button class="sendbtn" id="sendBtn" type="button" onclick="sendMessage()" title="পাঠান" aria-label="পাঠান">➤</button>
+          </div>
+          <div class="tools">
+            <button onclick="speakLast()">🔊 উত্তর শুনুন</button>
+            <button onclick="stopVoice()">⏹ বন্ধ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="studioView">
+      <div class="studio">
+        <h2>🎨 AI Image Studio</h2>
+        <p>আপনার কল্পনা লিখুন, AI দিয়ে ছবি তৈরি বা সম্পাদনা করুন।</p>
+
+        <div class="mode-grid" id="modeGrid">
+          <button class="mode active" data-mode="generate">✨ ছবি তৈরি</button>
+          <button class="mode" data-mode="logo">🏷️ Logo</button>
+          <button class="mode" data-mode="3d">🧊 3D Logo</button>
+          <button class="mode" data-mode="poster">🖼️ Poster</button>
+          <button class="mode" data-mode="banner">🌄 Banner</button>
+          <button class="mode" data-mode="thumbnail">▶️ Thumbnail</button>
+          <button class="mode" data-mode="cartoon">🎭 Cartoon</button>
+          <button class="mode" data-mode="enhance">✨ Enhance</button>
+          <button class="mode" data-mode="restore">🕰️ পুরোনো ছবি ঠিক</button>
+          <button class="mode" data-mode="removebg">✂️ Background Remove</button>
+          <button class="mode" data-mode="edit">🪄 ছবি Edit</button>
+        </div>
+
+        <label for="imagePrompt">আপনি কেমন ছবি চান?</label>
+        <textarea class="field" id="imagePrompt" placeholder="যেমন: নীল আকাশের নিচে সুন্দর একটি আধুনিক বাড়ি, বাস্তবসম্মত, উচ্চমানের ছবি..."></textarea>
+
+        <div class="upload">
+          <div>📷 ছবি আপলোড করুন (সম্পাদনার জন্য)</div>
+          <input type="file" id="imageFile" accept="image/png,image/jpeg,image/webp">
+          <div id="fileName"></div>
+          <img id="uploadPreview" style="display:none;max-width:100%;max-height:220px;margin:12px auto">
+        </div>
+
+        <button class="primary" id="generateBtn" onclick="generateImage()">✨ ছবি তৈরি করুন</button>
+        <div class="status" id="imageStatus"></div>
+        <div class="result" id="imageResult" style="display:none">
+          <h3>আপনার তৈরি ছবি</h3>
+          <img id="generatedImage" alt="AI generated image">
+          <a id="downloadImage" class="primary download" download="laka-ai-image.png">⬇️ ছবি Download করুন</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+let messages = [];
+let selectedMode = "generate";
+let lastAnswer = "";
+let selectedImageBase64 = "";
+let selectedMimeType = "";
+let chatImageBase64 = "";
+let chatImageMimeType = "";
+
+const chatArea = document.getElementById("chatArea");
+const questionBox = document.getElementById("question");
+document.getElementById("chatImage").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    alert("শুধু JPG, PNG অথবা WebP ছবি দিন।");
+    e.target.value = "";
+    return;
+  }
+
+  if (file.size > 7 * 1024 * 1024) {
+    alert("ছবির সাইজ ৭ MB-এর কম হতে হবে।");
+    e.target.value = "";
+    return;
+  }
+
+  chatImageMimeType = file.type;
+  chatImageBase64 = await new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.readAsDataURL(file);
+  });
+
+  alert("ছবি আপলোড হয়েছে। এবার প্রশ্ন লিখুন।");
+});
+function showView(view) {
+  document.getElementById("chatView").classList.toggle("active",view==="chat");
+  document.getElementById("studioView").classList.toggle("active",view==="studio");
+  document.getElementById("chatNav").classList.toggle("active",view==="chat");
+  document.getElementById("studioNav").classList.toggle("active",view==="studio");
+  document.getElementById("pageTitle").textContent =
+    view==="chat" ? "AI Assistant" : "AI Image Studio";
+}
+
+function toggleTheme(){
+  document.body.classList.toggle("light");
+  localStorage.setItem("laka-theme",
+    document.body.classList.contains("light")?"light":"dark");
+}
+if(localStorage.getItem("laka-theme")==="light"){
+  document.body.classList.add("light");
+}
+
+function addMessage(text,type){
+  document.getElementById("welcome")?.remove();
+  const div=document.createElement("div");
+  div.className="message "+type;
+  const safeText = text
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;")
+  .replace(/\\+([*_`#])/g, "$1")
+  .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+  .replace(/\*(.+?)\*/g, "<em>$1</em>")
+  .replace(/`(.+?)`/g, "<code>$1</code>")
+  .replace(/\n/g, "<br>");
+  div.innerHTML = safeText;
+  chatArea.appendChild(div);
+  chatArea.scrollTop=chatArea.scrollHeight;
+}
+
+function saveHistory(){
+  let all=JSON.parse(localStorage.getItem("laka-chat-history")||"[]");
+  if(messages.length){
+    const id=Date.now();
+    all.unshift({id:id,title:messages[0].text.slice(0,35),messages:messages});
+    all=all.slice(0,25);
+    localStorage.setItem("laka-chat-history",JSON.stringify(all));
+  }
+  renderHistory();
+}
+
+function renderHistory(){
+  const list=document.getElementById("historyList");
+  list.innerHTML="";
+  const all=JSON.parse(localStorage.getItem("laka-chat-history")||"[]");
+  all.forEach(item=>{
+    const div=document.createElement("div");
+    div.className="history-item";
+    div.textContent="💬 "+item.title;
+    div.onclick=()=>loadHistory(item.id);
+    list.appendChild(div);
+  });
+}
+
+function loadHistory(id){
+  const all=JSON.parse(localStorage.getItem("laka-chat-history")||"[]");
+  const item=all.find(x=>x.id===id);
+  if(!item)return;
+  messages=item.messages||[];
+  chatArea.innerHTML="";
+  messages.forEach(m=>addMessage(m.text,m.role==="user"?"user":"bot"));
+  showView("chat");
+}
+
+function newChat(){
+  if(messages.length)saveHistory();
+  messages=[];
+  chatArea.innerHTML='<div class="welcome" id="welcome"><h1>স্বাগতম Laka AI-তে ✨</h1><p>আপনার AI সহকারী। কী জানতে চান?</p><div class="quick"><button onclick="quickAsk(\'আমাকে একটি সুন্দর গল্প বলো\')">📖 গল্প বলো</button><button onclick="quickAsk(\'একটি ব্যবসার আইডিয়া দাও\')">💡 ব্যবসার আইডিয়া</button><button onclick="quickAsk(\'আমাকে ইংরেজি শেখাও\')">📚 ইংরেজি শেখাও</button></div></div>';
+  showView("chat");
+}
+
+async function sendMessage(){
+  const text=questionBox.value.trim();
+  if(!text && !chatImageBase64)return;
+  questionBox.value="";
+  messages.push({role:"user",text});
+  addMessage(text || "📷 ছবি পাঠানো হয়েছে","user");
+  const btn=document.getElementById("sendBtn");
+  btn.disabled=true;btn.textContent="…";
+  const waiting=document.createElement("div");
+  waiting.className="message bot";waiting.textContent="Laka AI উত্তর তৈরি করছে...";
+  chatArea.appendChild(waiting);
+  try{
+    const response=await fetch("/ask",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        question:text || "এই ছবিটি দেখে আমাকে বিস্তারিত বলো।",
+        history:messages.slice(-12),
+        image:chatImageBase64,
+        mimeType:chatImageMimeType
+      })
+    });
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"সার্ভারে সমস্যা হয়েছে");
+    const answer=data.answer||"দুঃখিত, কোনো উত্তর পাওয়া যায়নি।";
+    waiting.innerHTML = answer
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/\\+\*/g, "*")
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*(.+?)\*/g, "<em>$1</em>")
+      .replace(/`(.+?)`/g, "<code>$1</code>")
+      .replace(/\n/g, "<br>");
+    lastAnswer=answer;
+    messages.push({role:"assistant",text:answer});
+    saveHistory();
+  }catch(error){
+    waiting.textContent="দুঃখিত! সমস্যা হয়েছে: "+error.message;
+  }finally{
+    btn.disabled=false;btn.textContent="➤";
+    chatArea.scrollTop=chatArea.scrollHeight;
+  }
+  chatImageBase64="";
+  chatImageMimeType="";
+  document.getElementById("chatImage").value="";
+}
+
+function quickAsk(text){questionBox.value=text;sendMessage()}
+questionBox.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}
+});
+
+function startVoice(){
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){alert("আপনার ব্রাউজারে Voice Input সমর্থন করছে না।");return}
+  const recognition=new SpeechRecognition();
+  recognition.lang="bn-BD";
+  recognition.onresult=e=>{
+    questionBox.value=e.results[0][0].transcript;
+    questionBox.focus();
+  };
+  recognition.onerror=()=>alert("মাইক্রোফোন ব্যবহার করা যায়নি। অনুমতি পরীক্ষা করুন।");
+  recognition.start();
+}
+
+function speakLast(){
+  if(!lastAnswer){alert("আগে AI-কে একটি প্রশ্ন করুন।");return}
+  if(!("speechSynthesis" in window)){alert("আপনার ব্রাউজারে Voice Output নেই।");return}
+  speechSynthesis.cancel();
+  lastAnswer = lastAnswer.replace(/FF KING RAJ/g, "এফ এফ কিং রাজ");
+  lastAnswer = lastAnswer.replace(/\(সা\.\)/g, "সাল্লাল্লাহু আলাইহি ওয়া সাল্লাম");
+  lastAnswer = lastAnswer.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "");
+  const cleanAnswer = lastAnswer
+    .replace(/\*\*/g, "")
+    .replace(/\*/g, "")
+    .replace(/`/g, "")
+    .replace(/#/g, "")
+    .replace(/\\/g, "");
+
+  const speech = new SpeechSynthesisUtterance(cleanAnswer);
+  speech.lang="bn-BD";speech.rate=1;
+  speechSynthesis.speak(speech);
+}
+function stopVoice(){if("speechSynthesis" in window)speechSynthesis.cancel()}
+
+document.querySelectorAll(".mode").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".mode").forEach(x=>x.classList.remove("active"));
+    btn.classList.add("active");
+    selectedMode=btn.dataset.mode;
+  });
+});
+
+document.getElementById("imageFile").addEventListener("change",async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+    alert("শুধু JPG, PNG অথবা WebP ছবি দিন।");e.target.value="";return;
+  }
+  if(file.size>7*1024*1024){
+    alert("ছবির সাইজ ৭ MB-এর কম হতে হবে।");e.target.value="";return;
+  }
+  selectedMimeType=file.type;
+  selectedImageBase64=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result.split(",")[1]);
+    reader.onerror=reject;
+    reader.readAsDataURL(file);
+  });
+  document.getElementById("fileName").textContent=file.name;
+  const preview=document.getElementById("uploadPreview");
+  preview.src=URL.createObjectURL(file);
+  preview.style.display="block";
+});
+
+async function generateImage(){
+  const prompt=document.getElementById("imagePrompt").value.trim();
+  if(!prompt){alert("আগে ছবির বর্ণনা লিখুন।");return}
+  const needsImage=["enhance","restore","removebg","edit"].includes(selectedMode);
+  if(needsImage&&!selectedImageBase64){
+    alert("এই কাজের জন্য আগে একটি ছবি আপলোড করুন।");return;
+  }
+  const btn=document.getElementById("generateBtn");
+  const status=document.getElementById("imageStatus");
+  const result=document.getElementById("imageResult");
+  btn.disabled=true;btn.textContent="⏳ কাজ চলছে...";
+  status.textContent="AI আপনার ছবিটি তৈরি করছে। কিছুক্ষণ অপেক্ষা করুন...";
+  result.style.display="none";
+  try{
+    const response=await fetch("/generate-image",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        prompt:prompt,
+        mode:selectedMode,
+        image:selectedImageBase64,
+        mimeType:selectedMimeType
+      })
+    });
+    const data=await response.json();
+    if(!response.ok||!data.success)throw new Error(data.error||"ছবি তৈরি করা যায়নি");
+    if(!data.image)throw new Error("AI কোনো ছবি ফেরত দেয়নি।");
+    const mime=data.mimeType||"image/png";
+    const imageUrl="data:"+mime+";base64,"+data.image;
+    document.getElementById("generatedImage").src=imageUrl;
+    document.getElementById("downloadImage").href=imageUrl;
+    document.getElementById("downloadImage").download="laka-ai-image."+ (mime.includes("jpeg")?"jpg":"png");
+    result.style.display="block";
+    status.textContent="✅ ছবি তৈরি হয়েছে!";
+  }catch(error){
+    status.textContent="❌ "+error.message;
+  }finally{
+    btn.disabled=false;btn.textContent="✨ ছবি তৈরি করুন";
+  }
+}
+
+renderHistory();
+</script>
+</body>
+</html>
