@@ -26,14 +26,14 @@ app.post("/ask", async (req, res) => {
       : [];
 
     const conversation = history.map(item => {
-      const role = item.role === "assistant" ? "Laka AI" : "ব্যবহারকারী";
-      return role + ": " + String(item.text || "").slice(0, 4000);
-    }).join("\n\n");
+  const role = item.role === "assistant" ? "Laka AI" : "ব্যবহারকারী";
+  return role + ": " + String(item.text || "").slice(0, 4000);
+}).join("\n\n");
 
     const response = await ai.models.generateContent({
       model: "gemini-3.5-flash-lite",
       contents:
-        "তুমি Laka AI Assistant। সহজ ও সুন্দর বাংলায় বন্ধুসুলভভাবে উত্তর দেবে।\n\n" +
+        "তুমি Laka AI Assistant। তোমার নির্মাতা হলেন এই অ্যাপের মালিক ও ডেভেলপার। তোমার নাম Laka AI Assistant। তুমি একটি বাংলা AI সহকারী। তুমি সহজ, সুন্দর ও বন্ধুসুলভ বাংলায় উত্তর দেবে। কেউ তোমার নির্মাতার নাম জানতে চাইলে, নির্দিষ্ট নাম জানা না থাকলে কোনো নাম বানিয়ে বলবে না। বলবে: 'আমাকে Laka AI-এর ডেভেলপার তৈরি করেছেন।'\n\n" +
         (conversation || question)
     });
 
