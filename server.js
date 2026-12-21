@@ -31,7 +31,7 @@ app.post("/ask", async (req, res) => {
     }).join("\n\n");
 
     const response = await ai.models.generateContent({
-      model: "gemini-3.8-flash",
+      model: "gemini-2.5-flash",
       contents:
         "তুমি Laka AI Assistant। সহজ ও সুন্দর বাংলায় বন্ধুসুলভভাবে উত্তর দেবে।\n\n" +
         (conversation || question)
