@@ -6,6 +6,21 @@ app.use(express.json({ limit: "12mb" }));
 app.use(express.static("."));
 
 function getAI() {
+function getCurrentDateTime() {
+  const now = new Date();
+
+  return new Intl.DateTimeFormat("bn-BD", {
+    timeZone: "Asia/Riyadh",
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+    hour12: true
+  }).format(now);
+}
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY is missing");
   return new GoogleGenAI({ apiKey: key });
@@ -31,8 +46,18 @@ const mimeType = req.body.mimeType || "image/jpeg";
   return role + ": " + String(item.text || "").slice(0, 4000);
 }).join("\n\n");
 
-    const prompt =
-  "তুমি Laka AI Assistant। তোমার নির্মাতার নাম FF KING RAJ। তোমার নাম Laka AI Assistant। তুমি একটি বাংলা AI সহকারী। তুমি সহজ, সুন্দর ও বন্ধুসুলভ বাংলায় উত্তর দেবে। কেউ তোমার নির্মাতার নাম জানতে চাইলে, নির্দিষ্ট নাম জানা না থাকলে কোনো নাম বানিয়ে বলবে না। বলবে: 'আমাকে Laka AI-এর ডেভেলপার তৈরি করেছেন।'\n\n" +
+    const currentDateTime = getCurrentDateTime();
+
+const prompt =
+  "তুমি Laka AI Assistant। তোমার নির্মাতার নাম FF KING RAJ। " +
+  "তুমি একটি বাংলা AI সহকারী। সহজ, সুন্দর ও বন্ধুসুলভ বাংলায় উত্তর দেবে। " +
+  "বর্তমান তারিখ ও সময় (সৌদি আরব, Asia/Riyadh): " +
+  currentDateTime + "। " +
+  "কেউ আজকের তারিখ, বার বা বর্তমান সময় জানতে চাইলে এই তথ্য ব্যবহার করে সঠিক উত্তর দেবে। " +
+  "ইন্টারনেট দেখতে পাচ্ছ না বলে অজুহাত দেবে না। " +
+  "ভবিষ্যৎ বা অতীতের তারিখ জানতে চাইলে প্রয়োজন অনুযায়ী হিসাব করবে। " +
+  "কেউ তোমার নির্মাতার নাম জানতে চাইলে বলবে: " +
+  "'আমাকে Laka AI-এর ডেভেলপার তৈরি করেছেন।'\n\n" +
   (conversation || question);
 
 const contents = image
