@@ -380,6 +380,7 @@ function speakLast(){
   speechSynthesis.cancel();
   lastAnswer = lastAnswer.replace(/FF KING RAJ/g, "এফ এফ কিং রাজ");
   lastAnswer = lastAnswer.replace(/\(সা\.\)/g, "সাল্লাল্লাহু আলাইহি ওয়া সাল্লাম");
+  lastAnswer = lastAnswer.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "");
   const cleanAnswer = lastAnswer
   .replace(/\*\*/g, "")
   .replace(/\*/g, "")
