@@ -96,46 +96,48 @@ app.post("/generate-image", async (req, res) => {
 
     let response;
 
-    if (image) {
-      if (!["image/png", "image/jpeg", "image/webp"].includes(mimeType)) {
-        return res.status(400).json({
-          success: false,
-          error: "শুধু JPG, PNG অথবা WebP ছবি ব্যবহার করুন।"
-        });
-      }
+if (image) {
+  if (!["image/png", "image/jpeg", "image/webp"].includes(mimeType)) {
+    return res.status(400).json({
+      success: false,
+      error: "শুধু JPG, PNG অথবা WebP ছবি ব্যবহার করুন।"
+    });
+  }
 
-      if (image.length > 10 * 1024 * 1024) {
-        return res.status(400).json({
-          success: false,
-          error: "ছবির সাইজ অনেক বড়। ছোট ছবি দিন।"
-        });
-      }
+  if (image.length > 10 * 1024 * 1024) {
+    return res.status(400).json({
+      success: false,
+      error: "ছবির সাইজ অনেক বড়। ছোট ছবি দিন।"
+    });
+  }
 
-      const chat = ai.chats.create({
-        model: "gemini-2.5-flash-image"
-      });
-
-      response = await chat.sendMessage({
-        content: [
-          {
-            inlineData: {
-              mimeType: mimeType,
-              data: image
-            }
-          },
-          fullPrompt
-        ]
-      });
-
-    } else {
-      response = await ai.models.generateContent({
-        model: "gemini-2.5-flash-image",
-        contents: fullPrompt,
-        config: {
-          responseModalities: ["TEXT", "IMAGE"]
+  response = await ai.models.generateContent({
+    model: "gemini-2.5-flash-image",
+    contents: [
+      {
+        inlineData: {
+          mimeType: mimeType,
+          data: image
         }
-      });
+      },
+      {
+        text: fullPrompt
+      }
+    ],
+    config: {
+      responseModalities: ["TEXT", "IMAGE"]
     }
+  });
+
+} else {
+  response = await ai.models.generateContent({
+    model: "gemini-2.5-flash-image",
+    contents: fullPrompt,
+    config: {
+      responseModalities: ["TEXT", "IMAGE"]
+    }
+  });
+}
 
     const parts = response.candidates?.[0]?.content?.parts || [];
 
