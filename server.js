@@ -16,7 +16,8 @@ app.post("/ask", async (req, res) => {
   try {
     const ai = getAI();
     const question = String(req.body.question || "").trim();
-
+const image = req.body.image || "";
+const mimeType = req.body.mimeType || "image/jpeg";
     if (!question) {
       return res.status(400).json({ error: "প্রশ্ন লিখুন।" });
     }
