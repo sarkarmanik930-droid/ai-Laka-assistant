@@ -581,6 +581,33 @@ if ("serviceWorker" in navigator) {
       .catch(error => console.error(error));
   });
 }
+function googleLogin() {
+  auth.signInWithPopup(googleProvider)
+    .catch(error => {
+      alert("Login সমস্যা: " + error.message);
+    });
+}
+
+function googleLogout() {
+  auth.signOut();
+}
+
+auth.onAuthStateChanged(user => {
+  const loginBtn = document.getElementById("googleLoginBtn");
+  const userInfo = document.getElementById("userInfo");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  if (user) {
+    loginBtn.style.display = "none";
+    userInfo.style.display = "inline";
+    userInfo.textContent = "স্বাগতম, " + user.displayName;
+    logoutBtn.style.display = "inline";
+  } else {
+    loginBtn.style.display = "inline";
+    userInfo.style.display = "none";
+    logoutBtn.style.display = "none";
+  }
+});
 </script>
 </body>
 </html>
