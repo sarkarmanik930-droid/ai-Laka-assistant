@@ -242,7 +242,31 @@ let chatImageMimeType = "";
 
 const chatArea = document.getElementById("chatArea");
 const questionBox = document.getElementById("question");
+document.getElementById("chatImage").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
 
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    alert("শুধু JPG, PNG অথবা WebP ছবি দিন।");
+    e.target.value = "";
+    return;
+  }
+
+  if (file.size > 7 * 1024 * 1024) {
+    alert("ছবির সাইজ ৭ MB-এর কম হতে হবে।");
+    e.target.value = "";
+    return;
+  }
+
+  chatImageMimeType = file.type;
+  chatImageBase64 = await new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.readAsDataURL(file);
+  });
+
+  alert("ছবি আপলোড হয়েছে। এবার প্রশ্ন লিখুন।");
+});
 function showView(view) {
   document.getElementById("chatView").classList.toggle("active",view==="chat");
   document.getElementById("studioView").classList.toggle("active",view==="studio");
