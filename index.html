@@ -346,7 +346,7 @@ function newChat(){
 
 async function sendMessage(){
   const text=questionBox.value.trim();
-  if(!text)return;
+if(!text && !chatImageBase64)return;
   questionBox.value="";
   messages.push({role:"user",text});
   addMessage(text,"user");
